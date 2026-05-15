@@ -362,6 +362,9 @@ function Settings(): React.JSX.Element {
     )
     pendingNavSectionRef.current = paneSectionId
     pendingScrollTargetRef.current = settingsNavigationTarget.sectionId ?? paneSectionId
+    // Why: pending refs do not schedule render/effect work by themselves. The
+    // tick makes deep links mount lazy settings panes before scrolling to them.
+    setPendingNavRequestTick((tick) => tick + 1)
     clearSettingsTarget()
   }, [clearSettingsTarget, settings, settingsNavigationTarget])
 
@@ -603,7 +606,14 @@ function Settings(): React.JSX.Element {
         query: settingsSearchQuery,
         visibleSectionIds
       }),
-    [activeSectionId, mountedSectionIds, navSections, settingsSearchQuery, visibleSectionIds]
+    [
+      activeSectionId,
+      mountedSectionIds,
+      navSections,
+      pendingNavRequestTick,
+      settingsSearchQuery,
+      visibleSectionIds
+    ]
   )
 
   useEffect(() => {
